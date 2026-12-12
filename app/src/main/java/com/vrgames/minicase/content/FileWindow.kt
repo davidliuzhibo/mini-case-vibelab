@@ -30,41 +30,41 @@ fun FileWindow() {
         Modifier.fillMaxSize().background(WindowBg).padding(28.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        WindowHeader(FILE_ID, "卷宗", Brass, 34.sp)
+        WindowHeader(FILE_ID, "Case files", Brass, 34.sp)
         for (c in Cases.all) {
             val open = book.open(c)
             val state = when {
-                book.solved(c.id) -> "已结案"
-                !open -> "破了上一案才能看"
-                c.id == inv.case.id -> "正在调查"
-                else -> "待查"
+                book.solved(c.id) -> "Solved"
+                !open -> "Solve previous case"
+                c.id == inv.case.id -> "Investigating"
+                else -> "Unopened"
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = { Game.select(c.id) }, enabled = open && c.id != inv.case.id) {
-                    Text("第 ${c.number} 案　${c.title}", fontSize = 22.sp)
+                    Text("Case ${c.number} · ${c.title}", fontSize = 22.sp)
                 }
                 Text(state, fontSize = 19.sp, color = if (book.solved(c.id)) Jade else Dim)
             }
         }
-        Text("第 ${inv.case.number} 案　${inv.case.title}", fontSize = 27.sp, color = Brass)
+        Text("Case ${inv.case.number} · ${inv.case.title}", fontSize = 27.sp, color = Brass)
         Text("${inv.case.place}　${inv.case.time}", fontSize = 19.sp, color = Dim)
         Text(inv.case.brief, fontSize = 20.sp, color = LabelInk)
-        Text("在场的人", fontSize = 23.sp, color = Jade)
+        Text("People present", fontSize = 23.sp, color = Jade)
         for (p in inv.case.people) {
-            Text("${p.name}（${p.role}${if (p.suspect) "" else "，委托人"}）：${p.intro}", fontSize = 19.sp, color = LabelInk)
+            Text("${p.name}（${p.role}${if (p.suspect) "" else " · Client"}）：${p.intro}", fontSize = 19.sp, color = LabelInk)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { Game.askHint() }) { Text("给点提示", fontSize = 22.sp) }
-            Button(onClick = { Game.restartCase() }) { Text("这个案子从头再查", fontSize = 22.sp) }
+            Button(onClick = { Game.askHint() }) { Text("Get a hint", fontSize = 22.sp) }
+            Button(onClick = { Game.restartCase() }) { Text("Restart case", fontSize = 22.sp) }
         }
-        Game.hint?.let { Text("提示：" + hintText(it), fontSize = 21.sp, color = Jade) }
-        Text("桌面", fontSize = 23.sp, color = Dim)
+        Game.hint?.let { Text("Hint · " + hintText(it), fontSize = 21.sp, color = Jade) }
+        Text("Table", fontSize = 23.sp, color = Dim)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { Game.raiseTable(-0.05f) }) { Text("降低", fontSize = 21.sp) }
-            Button(onClick = { Game.raiseTable(0.05f) }) { Text("升高", fontSize = 21.sp) }
-            Text("现场离地 ${(Game.tableHeight * 100).toInt()} 厘米", fontSize = 19.sp, color = Dim)
+            Button(onClick = { Game.raiseTable(-0.05f) }) { Text("Lower", fontSize = 21.sp) }
+            Button(onClick = { Game.raiseTable(0.05f) }) { Text("Raise", fontSize = 21.sp) }
+            Text("Scene ${(Game.tableHeight * 100).toInt()} cm above floor", fontSize = 19.sp, color = Dim)
         }
-        Button(onClick = { Game.toggleMusic() }) { Text(if (Game.musicOn) "音乐：开" else "音乐：关", fontSize = 21.sp) }
+        Button(onClick = { Game.toggleMusic() }) { Text(if (Game.musicOn) "Music on" else "Music off", fontSize = 21.sp) }
         Text(DISCLAIMER, fontSize = 16.sp, color = Dim)
     }
 }

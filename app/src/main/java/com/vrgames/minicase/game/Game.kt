@@ -235,9 +235,9 @@ object Game {
             val (a, b) = picked
             val r = synchronized(lock) { inv.link(a, b) }
             linkResult = when (r) {
-                is Investigation.Link.New -> "联系起来了！得出新的推论：${r.clue.title.removePrefix("推论：")}"
-                is Investigation.Link.Known -> "这两条已经联系过了：${r.clue.title.removePrefix("推论：")}"
-                Investigation.Link.Nothing -> "这两条之间看不出联系。换一组试试。"
+                is Investigation.Link.New -> "Linked! New deduction · ${r.clue.title.removePrefix("Deduction · ")}"
+                is Investigation.Link.Known -> "Already linked · ${r.clue.title.removePrefix("Deduction · ")}"
+                Investigation.Link.Nothing -> "No clear connection. Try another pair."
             }
             if (r is Investigation.Link.New) {
                 if (hint is Investigation.Hint.Link) hint = null

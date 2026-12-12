@@ -59,7 +59,7 @@ object InspectLayout {
 
     /** The item box's line: the turning nudge while a hidden side still hides its clue, otherwise the thing's own line. */
     fun itemLine(p: Prop, stillHidden: Side?): String =
-        if (stillHidden != null) "捏住它转动手腕或拖动，把${stillHidden.label}转过来对着自己。" else p.look
+        if (stillHidden != null) "Turn to see ${stillHidden.label}" else p.look
 
     // ---- Geometry -------------------------------------------------------------------------------
 

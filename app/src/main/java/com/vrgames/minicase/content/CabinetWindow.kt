@@ -105,14 +105,14 @@ fun CabinetWindow() {
             Modifier.width(330.dp).fillMaxHeight().background(WindowBg).padding(18.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            WindowHeader(CABINET_ID, "证物柜", Brass, 26.sp, register = false)
-            Text("已找到 ${evidence.size} 件证物。捏一下柜子里的东西，拿到前面转着看。", fontSize = 15.sp, color = Dim)
+            WindowHeader(CABINET_ID, "Evidence cabinet", Brass, 26.sp, register = false)
+            Text("${evidence.size} items. Pinch one to bring it closer and turn it.", fontSize = 15.sp, color = Dim)
             val pick = Game.cabinetPick?.let { id -> inv.case.props.firstOrNull { it.id == id } }
             if (pick == null) {
-                Text(if (evidence.isEmpty()) "还没有找到证物。在桌上的现场里拉开抽屉、拿起东西细看，找到的证物会放进这里。" else "选一件证物，这里会显示它告诉了你什么。", fontSize = 17.sp, color = LabelInk)
+                Text(if (evidence.isEmpty()) "Nothing yet. Open drawers and inspect objects at the scene to collect evidence." else "Select an item to learn what it tells you.", fontSize = 17.sp, color = LabelInk)
             } else {
                 Text(pick.name, fontSize = 24.sp, color = Brass)
-                Text("在哪里找到：${pick.where}", fontSize = 15.sp, color = Dim)
+                Text("Found at ${pick.where}", fontSize = 15.sp, color = Dim)
                 for (cid in pick.gives.filter { it in inv.found }) {
                     val c = inv.case.clue(cid)
                     Text("【${c.kind.label}】${c.title}", fontSize = 18.sp, color = if (c.kind == ClueKind.EVIDENCE) Jade else LabelInk)

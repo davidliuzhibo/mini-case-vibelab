@@ -207,12 +207,12 @@ fun CaseStage() {
         val t = table ?: return@LaunchedEffect
         val c = Cases.byId(Game.caseId)
         inspecting = null
-        Game.note = "正在布置现场……"
+        Game.note = "Setting the scene…"
         val loaded = runCatching { Entity.loadSuspend("asset://models/case_${c.id}.glb") }
             .onFailure { Log.w(TAG, "case ${c.id}: ${it.message}") }.getOrNull()
         Game.note = null
         if (loaded == null) {
-            Game.note = "现场模型没有载入。"
+            Game.note = "Scene model failed to load."
             return@LaunchedEffect
         }
         synchronized(Game.lock) { t.build(c, loaded, Game.inv) }
@@ -281,7 +281,7 @@ fun CaseStage() {
     }
     LaunchedEffect(Game.note) {
         val n = Game.note ?: return@LaunchedEffect
-        if (n.startsWith("正在")) return@LaunchedEffect
+        if (n.startsWith("Now ")) return@LaunchedEffect
         delay(3500)
         if (Game.note == n) Game.note = null
     }
@@ -373,7 +373,7 @@ fun CaseStage() {
                         is Diorama.Began.Blocked -> {
                             val p = Game.inv.case.prop(began.prop)
                             val first = p.needs.firstOrNull { it !in Game.inv.opened }?.let { Game.inv.case.prop(it).name }
-                            Game.note = if (first != null) "${p.name}还够不着，先打开「$first」。" else "${p.name}还够不着。"
+                            Game.note = if (first != null) "${p.name} is out of reach. Open ${first} first." else "${p.name} is out of reach."
                         }
                         else -> Unit
                     }

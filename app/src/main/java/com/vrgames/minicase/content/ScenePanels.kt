@@ -85,7 +85,7 @@ fun WindowHeader(id: String, title: String, color: Color, size: TextUnit, regist
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(title, fontSize = size, color = color)
         Spacer(Modifier.weight(1f))
-        Button(onClick = { Game.closeWindow(id) }) { Text("关闭", fontSize = 22.sp) }
+        Button(onClick = { Game.closeWindow(id) }) { Text("Close", fontSize = 22.sp) }
     }
 }
 
@@ -93,7 +93,7 @@ fun WindowHeader(id: String, title: String, color: Color, size: TextUnit, regist
 private fun PhysicalLengthConverter.m(meters: Float): Dp = lengthToDp(meters, LengthUnit.Meters)
 
 @Composable
-private fun PhysicalLengthConverter.sz(meters: Float) = m(meters).value.sp
+private fun PhysicalLengthConverter.sz(meters: Float) = (m(meters).value * 0.91f).sp
 
 /**
  * A pinchable line with an animated pinch icon. Sized in meters through [converter], so it stays
@@ -194,15 +194,15 @@ fun IntroPanel(converter: PhysicalLengthConverter) {
     @Suppress("UNUSED_VARIABLE") val v = Game.version
     val fresh = Cases.all.none { Game.book.investigation(it.id).found.isNotEmpty() }
     BoardCard(converter, INTRO_W, INTRO_H) {
-        Text("微缩奇案", fontSize = converter.sz(0.045f), color = PaperTitle)
-        Text("案发现场，按二十分之一缩小，送到了你的桌上。", fontSize = converter.sz(0.021f), color = PaperInk)
-        Text("怎么查：", fontSize = converter.sz(0.021f), color = PaperTitle)
-        Text("① 用拇指和食指捏住抽屉、箱盖往外拉；捏住屋顶往上提", fontSize = converter.sz(0.019f), color = PaperInk)
-        Text("② 捏起小物件，它会飞到你面前；捏着转动，看看每一面", fontSize = converter.sz(0.019f), color = PaperInk)
-        Text("③ 捏一下小人偶，就能向他问话", fontSize = converter.sz(0.019f), color = PaperInk)
-        Text("④ 在「案情板」上把两条线索联系起来，最后指认真凶", fontSize = converter.sz(0.019f), color = PaperInk)
-        Text("两根手指捏，不要整只手去抓；张开手指就是松手。进度自动保存。", fontSize = converter.sz(0.016f), color = PaperDim)
-        PinchLine(if (fresh) "捏一下这里：开始查案" else "捏一下这里：继续查案", Brass, converter) { Game.start() }
+        Text("Miniature Mysteries", fontSize = converter.sz(0.045f), color = PaperTitle)
+        Text("A crime scene at 1/20 scale, delivered to your table.", fontSize = converter.sz(0.021f), color = PaperInk)
+        Text("How to investigate", fontSize = converter.sz(0.021f), color = PaperTitle)
+        Text("① Pinch and pull drawers and lids. Lift roofs up.", fontSize = converter.sz(0.019f), color = PaperInk)
+        Text("② Pinch a small object to bring it close. Turn it to see every side.", fontSize = converter.sz(0.019f), color = PaperInk)
+        Text("③ Pinch a figure to question them.", fontSize = converter.sz(0.019f), color = PaperInk)
+        Text("④ Link clues on the case board, then name the culprit.", fontSize = converter.sz(0.019f), color = PaperInk)
+        Text("Use thumb and index finger. Open them to release. Progress saves automatically.", fontSize = converter.sz(0.016f), color = PaperDim)
+        PinchLine(if (fresh) "Start investigation" else "Continue investigation", Brass, converter) { Game.start() }
         Text(DISCLAIMER, fontSize = converter.sz(0.012f), color = PaperDim)
     }
 }
@@ -213,10 +213,10 @@ fun CaseCard(converter: PhysicalLengthConverter) {
     @Suppress("UNUSED_VARIABLE") val v = Game.version
     val c = Game.inv.case
     BoardCard(converter, CASE_W, CASE_H) {
-        Text("第 ${c.number} 案　${c.title}", fontSize = converter.sz(0.03f), color = PaperTitle)
+        Text("Case ${c.number} · ${c.title}", fontSize = converter.sz(0.03f), color = PaperTitle)
         Text("${c.place}　${c.time}", fontSize = converter.sz(0.016f), color = PaperDim)
         Text(c.brief, fontSize = converter.sz(0.018f), color = PaperInk)
-        PinchLine("开始调查", Brass, converter) { Game.caseCardDismissed = true }
+        PinchLine("Begin investigation", Brass, converter) { Game.caseCardDismissed = true }
     }
 }
 
@@ -241,11 +241,11 @@ fun TalkPanel(converter: PhysicalLengthConverter) {
         val open = p.questions.filter { inv.canAsk(it) }
         for (q in open) {
             val asked = q.id in inv.asked
-            PinchLine((if (asked) "（问过）" else "") + q.ask, if (asked) Dim else Jade, converter, 0.42f) { Game.ask(q.id) }
+            PinchLine((if (asked) " (Asked)" else "") + q.ask, if (asked) Dim else Jade, converter, 0.42f) { Game.ask(q.id) }
         }
         val locked = p.questions.size - open.size
-        if (locked > 0) Text("还有 $locked 个问题，要等找到相关的线索才能问。", fontSize = converter.sz(0.015f), color = PaperDim)
-        PinchLine("结束问话", Dim, converter) { Game.talk(null) }
+        if (locked > 0) Text("Find more clues to unlock ${locked} questions.", fontSize = converter.sz(0.015f), color = PaperDim)
+        PinchLine("End interview", Dim, converter) { Game.talk(null) }
     }
 }
 
@@ -267,7 +267,7 @@ fun InspectPanel(converter: PhysicalLengthConverter, name: String?, line: String
         Text(name, fontSize = converter.sz(0.022f), color = Brass, maxLines = 1)
         Text(line.orEmpty(), fontSize = converter.sz(0.016f), color = LabelInk, maxLines = 2)
         Spacer(Modifier.weight(1f))
-        PinchLine("放回原处", Brass, converter, maxWidth = InspectLayout.BUTTON_W.toFloat() + 0.02f, onPinch = putBack)
+        PinchLine("Put back", Brass, converter, maxWidth = InspectLayout.BUTTON_W.toFloat() + 0.02f, onPinch = putBack)
     }
 }
 
@@ -285,20 +285,20 @@ fun ToastPanel(converter: PhysicalLengthConverter, holding: Boolean = false) {
     SceneCard(converter, InspectLayout.CLUE_W.toFloat()) {
         note?.let { Text(it, fontSize = converter.sz(0.02f), color = LabelInk) }
         for (c in clues) {
-            Text("新${c.kind.label}：${c.title}", fontSize = converter.sz(0.022f), color = Brass)
+            Text("New ${c.kind.label} · ${c.title}", fontSize = converter.sz(0.022f), color = Brass)
             Text(c.text, fontSize = converter.sz(0.016f), color = LabelInk)
         }
-        if (clues.isNotEmpty()) Text("已记进案情板。", fontSize = converter.sz(0.014f), color = Dim)
-        hint?.let { Text("提示：" + hintText(it), fontSize = converter.sz(0.018f), color = Jade) }
+        if (clues.isNotEmpty()) Text("Added to the case board.", fontSize = converter.sz(0.014f), color = Dim)
+        hint?.let { Text("Hint · " + hintText(it), fontSize = converter.sz(0.018f), color = Jade) }
     }
 }
 
 fun hintText(h: Investigation.Hint): String = when (h) {
-    is Investigation.Hint.Look -> "去看看${h.prop.where}。"
-    is Investigation.Hint.Ask -> "问问${h.person.name}：「${h.question.ask}」"
-    is Investigation.Hint.Link -> "在案情板上把「${h.a.title}」和「${h.b.title}」联系起来。"
-    Investigation.Hint.Accuse -> "证据够了，打开案情板的「指认」，说出真凶。"
-    Investigation.Hint.Done -> "这个案子已经破了。"
+    is Investigation.Hint.Look -> "Inspect ${h.prop.where}."
+    is Investigation.Hint.Ask -> "Ask ${h.person.name}, “${h.question.ask}”"
+    is Investigation.Hint.Link -> "Link ${h.a.title} and ${h.b.title} on the case board."
+    Investigation.Hint.Accuse -> "You have enough evidence. Open Accuse on the board."
+    Investigation.Hint.Done -> "You solved this case."
 }
 
 /** Case closed: the truth, then the next case. */
@@ -309,25 +309,25 @@ fun ResultPanel(converter: PhysicalLengthConverter) {
     if (!inv.solved) return
     val next = Game.book.next()
     BoardCard(converter, RESULT_W, RESULT_H) {
-        Text("结案！真凶是${inv.case.person(inv.case.solution.culprit).name}", fontSize = converter.sz(0.03f), color = PaperTitle)
+        Text("Case solved! It was ${inv.case.person(inv.case.solution.culprit).name}.", fontSize = converter.sz(0.03f), color = PaperTitle)
         Text(inv.case.truth, fontSize = converter.sz(0.017f), color = PaperInk)
-        Text("找到线索 ${inv.found.size} / ${inv.case.clues.size}　用了提示 ${inv.hintsUsed} 次　指认错 ${inv.wrongAccusations} 次", fontSize = converter.sz(0.015f), color = PaperDim)
-        if (next != null) PinchLine("下一案：${next.title} →", Brass, converter) { Game.nextCase() }
-        else Text("四个案子全部告破。谢谢你，探长。", fontSize = converter.sz(0.02f), color = PaperTitle)
-        PinchLine("从头再查一遍", Dim, converter) { Game.restartCase() }
+        Text("Clues ${inv.found.size} / ${inv.case.clues.size} · Hints ${inv.hintsUsed} · Wrong accusations ${inv.wrongAccusations}", fontSize = converter.sz(0.015f), color = PaperDim)
+        if (next != null) PinchLine("Next case · ${next.title} →", Brass, converter) { Game.nextCase() }
+        else Text("All four cases solved. Thank you, Inspector.", fontSize = converter.sz(0.02f), color = PaperTitle)
+        PinchLine("Investigate again", Dim, converter) { Game.restartCase() }
     }
 }
 
 /** First time: what to do with the scene at all. */
 @Composable
 fun CoachPanel(converter: PhysicalLengthConverter) =
-    PinchLine("用拇指和食指捏一下人偶问话，或者捏起桌上的东西细看", Brass, converter, 0.5f)
+    PinchLine("Pinch a figure to talk or lift an item to inspect it.", Brass, converter, 0.5f)
 
 /** The tab that opens (or puts away) the case board window, with the clue count. */
 @Composable
 fun BoardTab(converter: PhysicalLengthConverter, toggle: () -> Unit) {
     @Suppress("UNUSED_VARIABLE") val v = Game.version
-    val text = if (Game.boardOpen) "收起案情板" else "案情板（${Game.inv.found.size} 条线索）"
+    val text = if (Game.boardOpen) "Hide board" else "Case board (${Game.inv.found.size} clues)"
     PinchLine(text, Brass, converter, onPinch = toggle)
 }
 
@@ -345,25 +345,25 @@ fun MenuPanel(
     @Suppress("UNUSED_VARIABLE") val v = Game.version
     val next = if (Game.inv.solved) Game.book.next() else null
     if (!Game.menuOpen) {
-        if (next != null) PinchLine("菜单 · 可以进入下一案", Brass, converter) { Game.menuOpen = true }
-        else PinchLine("菜单", Dim, converter) { Game.menuOpen = true }
+        if (next != null) PinchLine("Menu · Next case available", Brass, converter) { Game.menuOpen = true }
+        else PinchLine("Menu", Dim, converter) { Game.menuOpen = true }
         return
     }
     SceneCard(converter, 0.42f, Dim) {
-        if (next != null) PinchLine("进入下一案：${next.title} →", Brass, converter) { Game.nextCase(); Game.menuOpen = false }
-        PinchLine("给点提示", Brass, converter) { Game.askHint(); Game.menuOpen = false }
-        val board = if (Game.boardOpen) "收起案情板" else "案情板：线索、推理、指认"
-        val file = if (Game.isOpen(FILE_ID)) "收起卷宗" else "卷宗：案件、设置"
+        if (next != null) PinchLine("Next case · ${next.title} →", Brass, converter) { Game.nextCase(); Game.menuOpen = false }
+        PinchLine("Get a hint", Brass, converter) { Game.askHint(); Game.menuOpen = false }
+        val board = if (Game.boardOpen) "Hide board" else "Case board · Link and accuse"
+        val file = if (Game.isOpen(FILE_ID)) "Hide files" else "Case files & settings"
         PinchLine(board, Brass, converter) { toggleBoard(); Game.menuOpen = false }
         PinchLine(file, Brass, converter) { toggleFile(); Game.menuOpen = false }
-        PinchLine(if (Game.isOpen(com.vrgames.minicase.PEOPLE_ID)) "收起人物档案" else "人物档案：谁说了什么", Brass, converter) { toggleWindow(com.vrgames.minicase.PEOPLE_ID); Game.menuOpen = false }
-        PinchLine(if (Game.isOpen(com.vrgames.minicase.CABINET_ID)) "收起证物柜" else "证物柜：找到的证物，拿起来转着看", Brass, converter) { toggleWindow(com.vrgames.minicase.CABINET_ID); Game.menuOpen = false }
-        PinchLine("把案发现场摆到我正前方", Brass, converter) { faceMe(); Game.menuOpen = false }
-        PinchLine("这个案子从头再查", Dim, converter) { Game.restartCase(); Game.menuOpen = false }
-        Text("进度自动保存。版本 $version", fontSize = converter.sz(0.015f), color = Dim)
-        PinchLine("退出游戏", Clay, converter) { quit() }
-        PinchLine("收起菜单", Dim, converter) { Game.menuOpen = false }
+        PinchLine(if (Game.isOpen(com.vrgames.minicase.PEOPLE_ID)) "Hide profiles" else "Profiles & interviews", Brass, converter) { toggleWindow(com.vrgames.minicase.PEOPLE_ID); Game.menuOpen = false }
+        PinchLine(if (Game.isOpen(com.vrgames.minicase.CABINET_ID)) "Hide evidence" else "Examine evidence", Brass, converter) { toggleWindow(com.vrgames.minicase.CABINET_ID); Game.menuOpen = false }
+        PinchLine("Center crime scene", Brass, converter) { faceMe(); Game.menuOpen = false }
+        PinchLine("Restart case", Dim, converter) { Game.restartCase(); Game.menuOpen = false }
+        Text("Autosave on · Version ${version}", fontSize = converter.sz(0.015f), color = Dim)
+        PinchLine("Exit game", Clay, converter) { quit() }
+        PinchLine("Close menu", Dim, converter) { Game.menuOpen = false }
     }
 }
 
-const val DISCLAIMER = "本作品的人物、店铺和案件纯属虚构。音效取自 Kenney（CC0），人偶和部分道具模型由 AI 生成，背景音乐见素材说明。"
+const val DISCLAIMER = "All characters, shops and cases are fictional. Sound effects by Kenney (CC0). Figures and some props are AI-generated. See credits for music."

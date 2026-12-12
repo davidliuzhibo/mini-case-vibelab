@@ -43,8 +43,8 @@ fun PeopleWindow() {
         Modifier.fillMaxSize().background(WindowBg).padding(26.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        WindowHeader(PEOPLE_ID, "人物档案", Brass, 32.sp)
-        Text("第 ${inv.case.number} 案　${inv.case.title}", fontSize = 19.sp, color = Dim)
+        WindowHeader(PEOPLE_ID, "Profiles", Brass, 32.sp)
+        Text("Case ${inv.case.number} · ${inv.case.title}", fontSize = 19.sp, color = Dim)
         for (p in inv.case.people) {
             val shape = RoundedCornerShape(16.dp)
             val talking = Game.talkingTo == p.id
@@ -58,9 +58,9 @@ fun PeopleWindow() {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(p.name, fontSize = 26.sp, color = if (p.suspect) LabelInk else Jade)
-                        Text(p.role + if (p.suspect) "" else "（委托人）", fontSize = 17.sp, color = Dim)
+                        Text(p.role + if (p.suspect) "" else " (Client)", fontSize = 17.sp, color = Dim)
                     }
-                    Button(onClick = { Game.talk(p.id) }) { Text(if (talking) "正在问话" else "去问话", fontSize = 18.sp) }
+                    Button(onClick = { Game.talk(p.id) }) { Text(if (talking) "Interviewing" else "Interview", fontSize = 18.sp) }
                 }
                 Text(p.intro, fontSize = 17.sp, color = LabelInk)
                 val heard = p.questions.filter { it.id in inv.asked }
@@ -73,13 +73,13 @@ fun PeopleWindow() {
                             fontSize = 16.sp, color = LabelInk,
                         )
                         Column(Modifier.weight(1f)) {
-                            Text("问：${q.ask}", fontSize = 16.sp, color = Jade)
-                            Text("答：「${q.answer}」", fontSize = 17.sp, color = LabelInk)
+                            Text("Q. ${q.ask}", fontSize = 16.sp, color = Jade)
+                            Text("A. “${q.answer}”", fontSize = 17.sp, color = LabelInk)
                         }
                     }
                 }
                 if (waiting > 0) Text(
-                    if (heard.isEmpty()) "还没问过话（$waiting 个问题）" else "还有 $waiting 个问题没问（有的要先找到相关线索）",
+                    if (heard.isEmpty()) "No interview yet (${waiting} questions)" else "${waiting} questions left. Some need clues.",
                     fontSize = 15.sp, color = Dim,
                 )
             }

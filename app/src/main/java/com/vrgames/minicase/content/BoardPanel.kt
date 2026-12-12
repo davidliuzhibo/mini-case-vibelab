@@ -115,12 +115,12 @@ fun BoardPanel(c: PhysicalLengthConverter, close: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(c.m(0.007f)),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(c.m(0.008f))) {
-            Label(c, "第 ${inv.case.number} 案 · ${inv.case.title}", InkTitle, 0.019f)
-            listOf("线索 ${inv.found.size}/${inv.case.clues.size}", "问话记录", "指认真凶").forEachIndexed { i, s ->
+            Label(c, "Case ${inv.case.number} · ${inv.case.title}", InkTitle, 0.019f)
+            listOf("Clues ${inv.found.size}/${inv.case.clues.size}", "Interviews", "Accuse").forEachIndexed { i, s ->
                 Tag(c, s, tab == i) { tab = i }
             }
             Spacer(Modifier.weight(1f))
-            Tag(c, "收起", false, Color(0xFF5A4630)) { close() }
+            Tag(c, "Hide", false, Color(0xFF5A4630)) { close() }
         }
         if (inv.solved) Solved(c, inv)
         else Game.verdict?.let { Verdict(c, it) }
@@ -183,7 +183,7 @@ private fun ClueWall(c: PhysicalLengthConverter, inv: Investigation) {
 
     Column(verticalArrangement = Arrangement.spacedBy(c.m(0.006f))) {
         if (cards.isEmpty()) {
-            Label(c, "还没有线索。去现场看看：拉开抽屉、捏起物件、问问人偶。", Ink, 0.016f)
+            Label(c, "No clues yet. Open drawers, inspect objects and question the figures.", Ink, 0.016f)
             return
         }
         Box(
@@ -257,7 +257,7 @@ private fun ClueWall(c: PhysicalLengthConverter, inv: Investigation) {
         }
         // The strip: the result of the last link, else the text of the card last pinched.
         val line = Game.linkResult ?: shown?.let { id -> inv.case.clues.firstOrNull { it.id == id } }?.let { "${it.title}：${it.text}" }
-            ?: "捏住一张卡片，拉一根红线到另一张卡片，就把两条线索联系起来；也可以先后捏两张卡片。"
+            ?: "Drag a red thread between two cards or pinch them in turn to link the clues."
         Text(
             line,
             Modifier.fillMaxWidth().clip(RoundedCornerShape(c.m(0.005f))).background(Paper).padding(horizontal = c.m(0.012f), vertical = c.m(0.006f)),
@@ -284,7 +284,7 @@ private fun ClueCard(c: PhysicalLengthConverter, clue: Clue, picture: ImageBitma
         }
         Column(verticalArrangement = Arrangement.spacedBy(c.m(0.002f))) {
             Text(clue.kind.label, fontSize = c.sz(0.0105f), color = accent)
-            Text(clue.title.removePrefix("推论："), fontSize = c.sz(0.0135f), color = Ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(clue.title.removePrefix("Deduction · "), fontSize = c.sz(0.0135f), color = Ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -319,13 +319,13 @@ private fun Talks(c: PhysicalLengthConverter, inv: Investigation) {
         for (p in inv.case.people) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(c.m(0.008f))) {
                 Thumbs.get(context, "fig_${p.id}")?.let { Image(it, null, Modifier.size(c.m(0.04f)).clip(CircleShape)) }
-                Text("${p.name}　${p.role}${if (p.suspect) "" else "（委托人）"}", fontSize = c.sz(0.016f), color = InkGreen)
+                Text("${p.name}　${p.role}${if (p.suspect) "" else " (Client)"}", fontSize = c.sz(0.016f), color = InkGreen)
             }
             val asked = p.questions.filter { it.id in inv.asked }
-            if (asked.isEmpty()) Text("还没问过。到现场捏一下这个人偶就能问话。", fontSize = c.sz(0.013f), color = InkDim)
+            if (asked.isEmpty()) Text("No interview yet. Pinch this figure at the scene.", fontSize = c.sz(0.013f), color = InkDim)
             for (q in asked) {
-                Text("问：${q.ask}", fontSize = c.sz(0.0135f), color = InkTitle)
-                Text("答：${q.answer}", fontSize = c.sz(0.0135f), color = Ink)
+                Text("Q. ${q.ask}", fontSize = c.sz(0.0135f), color = InkTitle)
+                Text("A. ${q.answer}", fontSize = c.sz(0.0135f), color = Ink)
             }
         }
     }
@@ -364,9 +364,9 @@ private fun Accuse(c: PhysicalLengthConverter, inv: Investigation, picks: Accuse
         val motive = picks.why?.let { inv.case.clue(it).title } ?: "？"
         val proof = picks.proof?.let { inv.case.clue(it).title } ?: "？"
         Row(horizontalArrangement = Arrangement.spacedBy(c.m(0.008f)), verticalAlignment = Alignment.CenterVertically) {
-            Tag(c, "一、是谁：$name", picks.step == 0) { picks.step = 0 }
-            Tag(c, "二、为什么：$motive", picks.step == 1) { picks.step = 1 }
-            Tag(c, "三、凭什么：$proof", picks.step == 2) { picks.step = 2 }
+            Tag(c, "1. Suspect · ${name}", picks.step == 0) { picks.step = 0 }
+            Tag(c, "2. Motive · ${motive}", picks.step == 1) { picks.step = 1 }
+            Tag(c, "3. Proof · ${proof}", picks.step == 2) { picks.step = 2 }
         }
         val w = picks.who
         val m = picks.why
@@ -374,7 +374,7 @@ private fun Accuse(c: PhysicalLengthConverter, inv: Investigation, picks: Accuse
         if (w != null && m != null && p != null) {
             val shape = RoundedCornerShape(c.m(0.01f))
             Text(
-                "指认：就是${inv.case.person(w).name}！",
+                "Accuse ${inv.case.person(w).name}",
                 Modifier.clip(shape).background(Gold).border(c.m(0.002f), Color(0xFFFFF1C9), shape)
                     .clickable { Game.accuse(w, m, p) }.padding(horizontal = c.m(0.02f), vertical = c.m(0.008f)),
                 fontSize = c.sz(0.02f), color = Color(0xFF1B1408),
@@ -416,10 +416,10 @@ private fun Verdict(c: PhysicalLengthConverter, v: Investigation.Verdict) {
     // skipped on recomposition and new clues showed only after another pinch (device test 2026-11-12).
     @Suppress("UNUSED_VARIABLE") val version = Game.version
     val text = when (v) {
-        is Investigation.Verdict.WrongPerson -> "指认不成立：${v.why}"
-        Investigation.Verdict.WeakMotive -> "指认不成立：人可能找对了，可选的“为什么”说明不了他为什么要这么做。换一条动机再试。"
-        Investigation.Verdict.WeakProof -> "指认不成立：人可能找对了，可选的“凭什么”还不足以证明是他干的。换一条证据再试。"
-        Investigation.Verdict.Right -> "结案！"
+        is Investigation.Verdict.WrongPerson -> "Case unproven. ${v.why}"
+        Investigation.Verdict.WeakMotive -> "You may have the right person. Try a motive that explains their actions."
+        Investigation.Verdict.WeakProof -> "You may have the right person. Try stronger evidence."
+        Investigation.Verdict.Right -> "Case closed!"
     }
     Text(
         text,
@@ -439,11 +439,11 @@ private fun Solved(c: PhysicalLengthConverter, inv: Investigation) {
         Modifier.fillMaxWidth().clip(RoundedCornerShape(c.m(0.005f))).background(Paper).padding(horizontal = c.m(0.012f), vertical = c.m(0.005f)),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(c.m(0.012f)),
     ) {
-        Text("结案！真凶就是${inv.case.person(inv.case.solution.culprit).name}。", fontSize = c.sz(0.018f), color = InkTitle)
+        Text("Case solved! It was ${inv.case.person(inv.case.solution.culprit).name}.", fontSize = c.sz(0.018f), color = InkTitle)
         if (next != null) {
             val shape = RoundedCornerShape(c.m(0.01f))
             Text(
-                "进入下一案：${next.title} →",
+                "Next case · ${next.title} →",
                 Modifier.clip(shape).background(Gold).clickable { Game.nextCase() }.padding(horizontal = c.m(0.016f), vertical = c.m(0.006f)),
                 fontSize = c.sz(0.017f), color = Color(0xFF1B1408),
             )

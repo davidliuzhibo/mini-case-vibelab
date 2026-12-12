@@ -71,7 +71,7 @@ class InspectLayoutTest {
             val look = p.look
             assertTrue("${p.id}: no line", look.isNotBlank())
             assertTrue("${p.id}: ${look.length} chars", look.length <= 14)
-            for (bad in listOf("转", "翻", "每一面")) assertFalse("${p.id}: '$bad' in 「$look」", bad in look)
+            for (bad in listOf("Turn", "Flip", "every side")) assertFalse("${p.id}: '$bad' in 「$look」", bad in look)
             for (clueId in p.gives) {
                 val clue = c.clue(clueId)
                 for (text in listOf(clue.title, clue.text)) {
@@ -83,7 +83,7 @@ class InspectLayoutTest {
             assertEquals(look, InspectLayout.itemLine(p, null))
             p.hiddenSide?.let { side ->
                 val nudge = InspectLayout.itemLine(p, side)
-                assertTrue(side.label in nudge && "转" in nudge)
+                assertTrue(side.label in nudge && "Turn" in nudge)
                 // Two lines at most in the item box (about 13 characters a line).
                 assertTrue(nudge.length <= 26)
             }

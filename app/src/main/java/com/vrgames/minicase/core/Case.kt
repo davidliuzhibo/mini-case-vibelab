@@ -64,14 +64,14 @@ data class Prop(
 
 /** A side of an object, in the object's own frame (+y up, -z its back). */
 enum class Side(val x: Double, val y: Double, val z: Double, val label: String) {
-    BOTTOM(0.0, -1.0, 0.0, "底部"),
-    BACK(0.0, 0.0, -1.0, "背面"),
-    LEFT(-1.0, 0.0, 0.0, "左侧"),
-    RIGHT(1.0, 0.0, 0.0, "右侧"),
-    TOP(0.0, 1.0, 0.0, "顶上"),
+    BOTTOM(0.0, -1.0, 0.0, "Bottom"),
+    BACK(0.0, 0.0, -1.0, "Back"),
+    LEFT(-1.0, 0.0, 0.0, "Left"),
+    RIGHT(1.0, 0.0, 0.0, "Right"),
+    TOP(0.0, 1.0, 0.0, "Top"),
 }
 
-enum class ClueKind(val label: String) { EVIDENCE("物证"), TESTIMONY("证词"), DEDUCTION("推论") }
+enum class ClueKind(val label: String) { EVIDENCE("Evidence"), TESTIMONY("Testimony"), DEDUCTION("Deduction") }
 
 data class Clue(val id: String, val kind: ClueKind, val title: String, val text: String)
 

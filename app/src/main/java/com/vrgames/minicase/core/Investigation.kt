@@ -63,7 +63,7 @@ class Investigation(val case: Case) {
     fun accuse(person: String, motive: String, proof: String): Verdict {
         val s = case.solution
         val v = when {
-            person != s.culprit -> Verdict.WrongPerson(s.wrong[person] ?: "证据指向的不是这个人。")
+            person != s.culprit -> Verdict.WrongPerson(s.wrong[person] ?: "The evidence points to someone else.")
             motive !in s.motive || motive !in found -> Verdict.WeakMotive
             proof !in s.proof || proof !in found -> Verdict.WeakProof
             else -> Verdict.Right
